@@ -1,0 +1,6 @@
+{
+  "name": "Datum",
+  "description": "Herramientas abiertas para planificar, construir, probar y documentar máquinas de servidores técnicos de Minecraft. Módulo Plan (Fases 0 a 4) con soporte .litematic y fichas FarmCard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
