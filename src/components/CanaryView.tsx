@@ -1024,7 +1024,7 @@ export function CanaryView({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
             <button
               type="button"
               onClick={() => {
@@ -1032,7 +1032,7 @@ export function CanaryView({
                 setShowExportModal(true);
               }}
               disabled={state.mods.length === 0 || stats.compatible + stats.prerelease === 0}
-              className="inline-flex items-center gap-1.5 rounded-[10px] border border-[#f2f2f0]/40 bg-[#f2f2f0]/[0.12] px-3 py-2 text-[12.5px] font-semibold text-[#e5a93c] hover:bg-[#f2f2f0]/[0.2] disabled:opacity-45"
+              className="col-span-2 inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-[#f2f2f0]/40 bg-[#f2f2f0]/[0.12] px-3 py-2 text-[12.5px] font-semibold text-[#e5a93c] hover:bg-[#f2f2f0]/[0.2] disabled:opacity-45"
             >
               <Package className="h-3.5 w-3.5" />
               Exportar .mrpack
@@ -1041,7 +1041,7 @@ export function CanaryView({
               type="button"
               onClick={() => onCopyText(buildMarkdownReport())}
               disabled={state.mods.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-[10px] border border-white/15 bg-white/[0.04] px-3 py-2 text-[12.5px] font-semibold text-[#f2f2f0] hover:bg-white/[0.08] disabled:opacity-45"
+              className="inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-white/15 bg-white/[0.04] px-3 py-2 text-[12.5px] font-semibold text-[#f2f2f0] hover:bg-white/[0.08] disabled:opacity-45"
             >
               <Copy className="h-3.5 w-3.5" />
               Copiar informe
@@ -1056,7 +1056,7 @@ export function CanaryView({
                 )
               }
               disabled={state.mods.length === 0}
-              className="inline-flex items-center gap-1.5 rounded-[10px] border border-white/15 bg-white/[0.04] px-3 py-2 text-[12.5px] font-semibold text-[#f2f2f0] hover:bg-white/[0.08] disabled:opacity-45"
+              className="inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-white/15 bg-white/[0.04] px-3 py-2 text-[12.5px] font-semibold text-[#f2f2f0] hover:bg-white/[0.08] disabled:opacity-45"
             >
               <Download className="h-3.5 w-3.5" />
               .md
@@ -1065,26 +1065,26 @@ export function CanaryView({
         </div>
 
         {/* Target controls */}
-        <div className="mt-5 flex flex-wrap items-end gap-3 border-t border-white/[0.07] pt-4">
-          <label className="grid gap-1 text-[12px] text-[#b2b2b8]">
-            <span>Versión objetivo de Minecraft</span>
+        <div className="mt-5 grid grid-cols-2 items-end gap-3 border-t border-white/[0.07] pt-4 sm:flex sm:flex-wrap">
+          <label className="grid min-w-0 gap-1 text-[12px] text-[#b2b2b8]">
+            <span>Versión de Minecraft</span>
             <select
               value={state.targetVersion}
               onChange={(e) => {
                 setState((prev) => ({ ...prev, targetVersion: e.target.value }));
                 setResults({});
               }}
-              className="min-w-[160px] rounded-[10px] border border-white/12 bg-[#0b0b0f] px-3 py-2 font-mono text-[13.5px] text-[#f2f2f0] focus:border-[#f2f2f0]/50 focus:outline-none"
+              className="w-full sm:min-w-[160px] rounded-[10px] border border-white/12 bg-[#0b0b0f] px-3 py-2 font-mono text-[13.5px] text-[#f2f2f0] focus:border-[#f2f2f0]/50 focus:outline-none"
             >
               {mcVersions.map((v) => (
                 <option key={v} value={v}>
-                  Minecraft {v}
+                  {v}
                 </option>
               ))}
             </select>
           </label>
 
-          <label className="grid gap-1 text-[12px] text-[#b2b2b8]">
+          <label className="grid min-w-0 gap-1 text-[12px] text-[#b2b2b8]">
             <span>Loader</span>
             <select
               value={state.loader}
@@ -1092,7 +1092,7 @@ export function CanaryView({
                 setState((prev) => ({ ...prev, loader: e.target.value as ModLoader }));
                 setResults({});
               }}
-              className="min-w-[140px] rounded-[10px] border border-white/12 bg-[#0b0b0f] px-3 py-2 text-[13.5px] text-[#f2f2f0] focus:border-[#f2f2f0]/50 focus:outline-none"
+              className="w-full sm:min-w-[140px] rounded-[10px] border border-white/12 bg-[#0b0b0f] px-3 py-2 text-[13.5px] text-[#f2f2f0] focus:border-[#f2f2f0]/50 focus:outline-none"
             >
               {LOADERS.map((l) => (
                 <option key={l.id} value={l.id}>
@@ -1106,18 +1106,18 @@ export function CanaryView({
             type="button"
             disabled={checkingAll || state.mods.length === 0}
             onClick={() => void handleCheckAll()}
-            className="inline-flex items-center gap-2 rounded-[11px] bg-[#f2f2f0] px-4 py-2 text-[13.5px] font-semibold text-[#09090b] shadow-[0_8px_24px_rgba(242,242,240,0.22)] hover:bg-[#ffffff] disabled:opacity-50"
+            className="col-span-2 inline-flex items-center justify-center gap-2 rounded-[11px] bg-[#f2f2f0] px-4 py-2.5 sm:py-2 text-[13.5px] font-semibold text-[#09090b] shadow-[0_8px_24px_rgba(242,242,240,0.22)] hover:bg-[#ffffff] disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${checkingAll ? 'animate-spin' : ''}`} />
             {checkingAll ? 'Consultando Modrinth…' : 'Verificar ahora'}
           </button>
 
           {loadingVersions ? (
-            <span className="font-mono text-[11px] text-[#85858e]">
+            <span className="col-span-2 font-mono text-[11px] text-[#85858e]">
               Actualizando lista de versiones…
             </span>
           ) : lastCheckedAt && stats.checked > 0 ? (
-            <span className="font-mono text-[11px] text-[#85858e]">
+            <span className="col-span-2 font-mono text-[11px] text-[#85858e]">
               Última verificación:{' '}
               {new Date(lastCheckedAt).toLocaleString('es-CL', {
                 day: '2-digit',
@@ -1127,7 +1127,7 @@ export function CanaryView({
               })}
             </span>
           ) : (
-            <span className="font-mono text-[11px] text-[#85858e]">
+            <span className="col-span-2 hidden font-mono text-[11px] text-[#85858e] sm:inline">
               También puedes arrastrar archivos .jar o tu carpeta mods aquí
             </span>
           )}
@@ -1272,7 +1272,7 @@ export function CanaryView({
       {/* Search & add mods bar */}
       <div className="rounded-[20px] border border-white/[0.08] bg-[#0e0e12]/70 p-4 sm:p-5 space-y-3.5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <form onSubmit={handleSearch} className="relative flex-1 min-w-[240px]">
+          <form onSubmit={handleSearch} className="relative flex-1 lg:min-w-[240px]">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#85858e]" />
             <input
               ref={searchInputRef}
@@ -1287,8 +1287,8 @@ export function CanaryView({
                   setSearchOpen(false);
                 }
               }}
-              placeholder="Buscar mod en Modrinth (ej. lithium, carpet, litematica)…"
-              className="w-full rounded-[12px] border border-white/12 bg-[#0b0b0f] py-2.5 pl-10 pr-28 text-[13.5px] text-[#f2f2f0] placeholder:text-[#85858e] focus:border-[#f2f2f0]/60 focus:outline-none focus:ring-2 focus:ring-[#f2f2f0]/15 transition-all"
+              placeholder="Buscar mod en Modrinth…"
+              className="w-full rounded-[12px] border border-white/12 bg-[#0b0b0f] py-2.5 pl-10 pr-24 text-[13.5px] text-[#f2f2f0] placeholder:text-[#85858e] focus:border-[#f2f2f0]/60 focus:outline-none focus:ring-2 focus:ring-[#f2f2f0]/15 transition-all"
             />
             <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
               {searchQuery && (
@@ -1317,7 +1317,7 @@ export function CanaryView({
             </div>
           </form>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap sm:items-center">
             <input
               ref={jarInputRef}
               type="file"
@@ -1337,7 +1337,7 @@ export function CanaryView({
               type="button"
               disabled={Boolean(hashingProgress)}
               onClick={() => folderInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-[10px] border border-white/15 bg-white/[0.04] px-3 py-2 text-[12.5px] font-semibold text-[#f2f2f0] hover:bg-white/[0.08] disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-white/15 bg-white/[0.04] px-3 py-2 text-[12.5px] font-semibold text-[#f2f2f0] hover:bg-white/[0.08] disabled:opacity-50"
               title="Seleccionar tu carpeta completa de mods y verificar vía SHA-1"
             >
               <FolderOpen className="h-3.5 w-3.5 text-[#f2f2f0]" />
@@ -1347,7 +1347,7 @@ export function CanaryView({
               type="button"
               disabled={Boolean(hashingProgress)}
               onClick={() => jarInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-[10px] border border-white/15 bg-white/[0.04] px-3 py-2 text-[12.5px] font-semibold text-[#f2f2f0] hover:bg-white/[0.08] disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-white/15 bg-white/[0.04] px-3 py-2 text-[12.5px] font-semibold text-[#f2f2f0] hover:bg-white/[0.08] disabled:opacity-50"
             >
               <Upload className="h-3.5 w-3.5 text-[#f2f2f0]" />
               Cargar .jar

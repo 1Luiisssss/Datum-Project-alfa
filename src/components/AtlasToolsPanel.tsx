@@ -197,11 +197,17 @@ export function AtlasToolsPanel({ machines, farmCards, onCopyText }: AtlasToolsP
                 className="absolute top-0 bottom-0 left-[90%] w-px bg-[#ff6b6b]/70"
               />
             </div>
-            <div className="flex justify-between font-mono text-[10px] text-[#85858e] tabular-nums">
-              <span>0 mspt</span>
-              <span>35 mspt (ajustado)</span>
-              <span>45 mspt (límite)</span>
-              <span>50 mspt (20 TPS)</span>
+            <div className="relative h-4 whitespace-nowrap font-mono text-[10px] text-[#85858e] tabular-nums">
+              <span className="absolute left-0">0 mspt</span>
+              <span className="absolute left-[70%] -translate-x-1/2">
+                35<span className="hidden sm:inline"> mspt (ajustado)</span>
+              </span>
+              <span className="absolute left-[90%] -translate-x-1/2">
+                45<span className="hidden sm:inline"> mspt (límite)</span>
+              </span>
+              <span className="absolute right-0">
+                50<span className="hidden sm:inline"> mspt (20 TPS)</span>
+              </span>
             </div>
           </div>
 

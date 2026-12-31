@@ -400,23 +400,24 @@
   }
 
   .datum-hero-cover {
-    max-width: min(86vw, 310px);
-    aspect-ratio: 3 / 3.4;
+    max-width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 14px;
+    box-shadow:
+      0 14px 32px rgba(0, 0, 0, 0.55),
+      0 0 0 1px rgba(242, 242, 240, 0.05);
   }
 
-  .datum-hero-cover.c-plan {
-    --rot: -1.5deg;
-    --y: 0px;
-  }
-
-  .datum-hero-cover.c-canary {
+  .datum-hero-cover.c-plan,
+  .datum-hero-cover.c-canary,
+  .datum-hero-cover.c-atlas {
     --rot: 0deg;
     --y: 0px;
+    --drop: 28px;
   }
 
-  .datum-hero-cover.c-atlas {
-    --rot: 1.5deg;
-    --y: 0px;
+  .eye-loaded .datum-hero-cover:hover {
+    transform: translate3d(0, 0, 0);
   }
 }
 

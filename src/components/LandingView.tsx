@@ -164,7 +164,7 @@ export function LandingView({
       aria-label="Inicio de Datum"
     >
       <div className="mx-auto flex w-full max-w-[1060px] flex-col items-center">
-        <div className="datum-hero-meta flex w-full flex-wrap items-center justify-between gap-2 pb-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#b2b2b8]/80">
+        <div className="datum-hero-meta flex w-full flex-wrap items-center justify-between gap-2 pb-4 sm:pb-2 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[#b2b2b8]/80">
           <span>Datum · Suite de Minecraft técnico</span>
           <button
             type="button"
