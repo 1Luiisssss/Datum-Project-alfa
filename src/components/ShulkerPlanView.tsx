@@ -776,11 +776,15 @@ export function ShulkerPlanView({
                       <div
                         key={slotIdx}
                         title={`${slot.name}: ${slot.count}/${slot.stackSize}`}
-                        className="relative aspect-square rounded-[4px] border border-white/[0.08] bg-[#16161a] flex items-center justify-center p-0.5"
+                        className="relative aspect-square rounded-[4px] border border-white/[0.08] bg-[#16161a] flex items-center justify-center p-1"
                       >
                         <CubeIcon itemId={slot.itemId} className="w-full h-full" />
-                        {!slot.full && (
-                          <span className="absolute bottom-0 right-0.5 font-mono text-[8px] font-semibold leading-none text-[#e5a93c] drop-shadow">
+                        {slot.count > 1 && (
+                          <span
+                            className={`absolute bottom-[1px] right-[2px] rounded-[2px] bg-[#09090b]/75 px-[2px] py-[1px] font-mono text-[9px] font-bold leading-none tabular-nums ${
+                              slot.full ? 'text-[#f2f2f0]' : 'text-[#e5a93c]'
+                            }`}
+                          >
                             {slot.count}
                           </span>
                         )}

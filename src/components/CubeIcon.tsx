@@ -75,7 +75,7 @@ export function CubeIcon({ itemId, className = 'w-10 h-10' }: CubeIconProps) {
         decoding="async"
         draggable={false}
         onError={() => setFailedUrl(iconUrl)}
-        className={`shrink-0 select-none object-contain [image-rendering:pixelated] ${className}`}
+        className={`shrink-0 select-none object-contain ${className}`}
       />
     );
   }
