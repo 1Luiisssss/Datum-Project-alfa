@@ -58,6 +58,7 @@ function LazyPanelFallback({ label = 'Cargando módulo…' }: { label?: string }
   );
 }
 import { buildRecipeMap, normalizeItemId } from './data/recipes';
+import { forceReleaseAllBodyScrollLocks } from './lib/bodyScrollLock';
 import { downloadTextFile, parseFarmCardText } from './lib/farmcard';
 import {
   clearCachedToken,
@@ -172,6 +173,10 @@ export default function App() {
   }, []);
 
   const goHome = useCallback(() => {
+    // Safety net: if some view ever left the page scroll stuck on `overflow: hidden` (e.g. an
+    // intro-animation or fullscreen-dialog lock that never got released), going Home should
+    // always recover from it rather than leaving the user stuck even after navigating away.
+    forceReleaseAllBodyScrollLocks();
     setAlert(null);
     if (moduleView === 'home' || leavingModule) return;
     const prefersReduced =

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronDown, ChevronUp, Copy, Route, Smartphone, Users, X } from 'lucide-react';
 import { CubeIcon } from './CubeIcon';
+import { acquireBodyScrollLock } from '../lib/bodyScrollLock';
 import { formatNumber } from '../lib/planner';
 import { SHULKER_PACKED_STORAGE_KEY } from '../lib/storage';
 import type { PlannedMaterialRow } from '../types/datum';
@@ -260,11 +261,13 @@ export function ShulkerPlanView({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setFieldMode(false);
     };
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    // Shared, reference-counted lock (see lib/bodyScrollLock.ts): guarantees the background
+    // scroll gets restored exactly once even if this effect unmounts in an unexpected order,
+    // instead of the page staying permanently stuck on `overflow: hidden`.
+    const releaseScrollLock = acquireBodyScrollLock();
     window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      releaseScrollLock();
       window.removeEventListener('keydown', onKey);
     };
   }, [fieldMode]);

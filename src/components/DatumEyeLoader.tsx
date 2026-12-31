@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { acquireBodyScrollLock } from '../lib/bodyScrollLock';
 
 interface DatumEyeLoaderProps {
   replayToken?: number;
@@ -350,8 +351,7 @@ export function DatumEyeLoader({ replayToken = 0, onDone }: DatumEyeLoaderProps)
       return;
     }
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const releaseScrollLock = acquireBodyScrollLock();
     canvas.style.display = 'block';
     canvas.style.pointerEvents = 'auto';
     if (hintRef.current) hintRef.current.style.opacity = '1';
@@ -410,7 +410,7 @@ export function DatumEyeLoader({ replayToken = 0, onDone }: DatumEyeLoaderProps)
       window.removeEventListener('resize', resize);
       window.removeEventListener('keydown', onSkip);
       canvas.removeEventListener('click', onSkip);
-      document.body.style.overflow = prevOverflow;
+      releaseScrollLock();
       markSeen();
       root.classList.add('eye-loaded');
       canvas.style.display = 'none';
@@ -451,6 +451,22 @@ export function DatumEyeLoader({ replayToken = 0, onDone }: DatumEyeLoaderProps)
         return;
       }
 
+      // Everything below only draws pixels to a throwaway canvas; if any of it ever throws
+      // (a bad font metric, a transient canvas error, etc.) we must still call finish() so the
+      // scroll lock and `eye-loaded` class don't get stuck forever — better to skip straight to
+      // the end state than to freeze the whole app on a dead animation frame.
+      try {
+        drawFrame(t, st);
+      } catch (err) {
+        console.error('DatumEyeLoader: intro animation frame failed, skipping to end', err);
+        finish();
+        return;
+      }
+
+      rafId = window.requestAnimationFrame(frame);
+    };
+
+    const drawFrame = (t: number, st: ReturnType<typeof sampleState>) => {
       // Draw background with pixel dissolve slices
       ctx.clearRect(0, 0, w, h);
 
@@ -568,8 +584,6 @@ export function DatumEyeLoader({ replayToken = 0, onDone }: DatumEyeLoaderProps)
         ctx.fillText(`${String(Math.round(st.progress * 100)).padStart(3, '0')}%`, barX + barW, barY - 10);
         ctx.restore();
       }
-
-      rafId = window.requestAnimationFrame(frame);
     };
 
     rafId = window.requestAnimationFrame(frame);
@@ -581,7 +595,7 @@ export function DatumEyeLoader({ replayToken = 0, onDone }: DatumEyeLoaderProps)
       window.removeEventListener('resize', resize);
       window.removeEventListener('keydown', onSkip);
       canvas.removeEventListener('click', onSkip);
-      document.body.style.overflow = prevOverflow;
+      releaseScrollLock(); // no-op if finish() already released it; guarded against double-release
     };
   }, [replayToken]);
 
