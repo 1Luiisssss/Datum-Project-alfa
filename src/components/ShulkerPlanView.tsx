@@ -885,7 +885,10 @@ export function ShulkerPlanView({
                 <div className="inline-flex rounded-[10px] border border-white/10 bg-[#09090b] p-1 text-[12px]">
                   <button
                     type="button"
-                    onClick={() => setMode('route')}
+                    onClick={() => {
+                      setMode('route');
+                      setCategoryFilter('all');
+                    }}
                     className={`rounded-[7px] px-2.5 py-1.5 font-medium transition-colors ${
                       mode === 'route' ? 'bg-[#f2f2f0] text-[#09090b] font-semibold' : 'text-[#85858e] hover:text-[#f2f2f0]'
                     }`}
@@ -894,7 +897,10 @@ export function ShulkerPlanView({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setMode('grouped')}
+                    onClick={() => {
+                      setMode('grouped');
+                      setCategoryFilter('all');
+                    }}
                     className={`rounded-[7px] px-2.5 py-1.5 font-medium transition-colors ${
                       mode === 'grouped' ? 'bg-[#f2f2f0] text-[#09090b] font-semibold' : 'text-[#85858e] hover:text-[#f2f2f0]'
                     }`}
@@ -903,7 +909,10 @@ export function ShulkerPlanView({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setMode('compact')}
+                    onClick={() => {
+                      setMode('compact');
+                      setCategoryFilter('all');
+                    }}
                     className={`rounded-[7px] px-2.5 py-1.5 font-medium transition-colors ${
                       mode === 'compact' ? 'bg-[#f2f2f0] text-[#09090b] font-semibold' : 'text-[#85858e] hover:text-[#f2f2f0]'
                     }`}
