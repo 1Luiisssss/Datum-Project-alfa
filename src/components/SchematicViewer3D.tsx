@@ -236,10 +236,19 @@ export function SchematicViewer3D({
     return auditReport.issues.filter((i) => i.severity === auditFilter);
   }, [auditReport.issues, auditFilter]);
 
+  // Coalesce rapid Y-slider drags before recomputing the materials breakdown below, mirroring
+  // the same 55ms debounce already used for the 3D structure rebuild. Without this, every tick
+  // of the range input re-scans the whole voxel array just to update a side-panel count.
+  const [materialsLayerY, setMaterialsLayerY] = useState(layerY);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setMaterialsLayerY(layerY), 55);
+    return () => window.clearTimeout(timer);
+  }, [layerY]);
+
   // Exact material counts for the active Y layer (or cumulative up to Y)
   const layerMaterials = useMemo(() => {
     if (!activeData) return { items: [], total: 0 };
-    const safeY = Math.min(Math.max(0, layerY), Math.max(0, activeData.height - 1));
+    const safeY = Math.min(Math.max(0, materialsLayerY), Math.max(0, activeData.height - 1));
     const counts = new Map<string, { itemId: string; name: string; count: number }>();
     let total = 0;
     const { ys, paletteIdx, palette, voxelCount } = activeData;
@@ -255,11 +264,11 @@ export function SchematicViewer3D({
     }
     const items = Array.from(counts.values()).sort((a, b) => b.count - a.count);
     return { items, total };
-  }, [activeData, layerY, layerListScope]);
+  }, [activeData, materialsLayerY, layerListScope]);
 
   const copyLayerMaterials = async () => {
     if (!activeData || layerMaterials.items.length === 0) return;
-    const safeY = Math.min(Math.max(0, layerY), Math.max(0, activeData.height - 1));
+    const safeY = Math.min(Math.max(0, materialsLayerY), Math.max(0, activeData.height - 1));
     const header =
       layerListScope === 'single'
         ? `# ${projectName} — Capa Y ${safeY + 1}/${activeData.height} (${formatNumber(layerMaterials.total)} bloques)`

@@ -420,6 +420,10 @@ export interface DatumStructureCache {
   sparseGrid: Map<number, number> | null;
   visibleBlocks: PlacedBlock[];
   handle: DatumStructureHandle;
+  /** Original-array indices of every placeable voxel, grouped and sorted by Y layer */
+  order: Uint32Array;
+  /** order[yOffsets[y] .. yOffsets[y+1]) gives the voxels belonging to layer y; length === height + 1 */
+  yOffsets: Uint32Array;
 }
 
 /**
@@ -476,6 +480,25 @@ export function createDatumStructureCache(
   const visibleBlocks: PlacedBlock[] = [];
   const yStride = width * depth;
 
+  // Bucket every placeable voxel's original index by its Y layer (counting sort) so that
+  // filtering by layer/slice later only has to touch the voxels actually in range, instead
+  // of scanning the whole schematic on every Y-slider move or filter change.
+  const safeHeight = Math.max(0, height);
+  const yCounts = new Uint32Array(safeHeight);
+  for (let i = 0; i < count; i++) {
+    if (allPlacedBlocks[i] === null) continue;
+    yCounts[ys[i]]++;
+  }
+  const yOffsets = new Uint32Array(safeHeight + 1);
+  for (let y = 0; y < safeHeight; y++) yOffsets[y + 1] = yOffsets[y] + yCounts[y];
+  const order = new Uint32Array(yOffsets[safeHeight]);
+  const cursor = yOffsets.slice(0, safeHeight);
+  for (let i = 0; i < count; i++) {
+    if (allPlacedBlocks[i] === null) continue;
+    const y = ys[i];
+    order[cursor[y]++] = i;
+  }
+
   const lookupPaletteIndex = (x: number, y: number, z: number): number => {
     if (x < 0 || y < 0 || z < 0 || x >= width || y >= height || z >= depth) return -1;
     const flatIdx = y * yStride + z * width + x;
@@ -520,6 +543,8 @@ export function createDatumStructureCache(
     sparseGrid,
     visibleBlocks,
     handle,
+    order,
+    yOffsets,
   };
 }
 
@@ -528,34 +553,47 @@ export function applyDatumStructureFilter(
   data: SchematicVoxelData,
   filter: DatumStructureFilter
 ): DatumStructureHandle {
-  const { xs, ys, zs, paletteIdx } = data;
-  const { width, yStride, palette, isFluidPalette, allPlacedBlocks, denseGrid, sparseGrid, visibleBlocks } = cache;
+  const { ys, zs, xs, paletteIdx } = data;
+  const {
+    width,
+    height,
+    yStride,
+    palette,
+    isFluidPalette,
+    allPlacedBlocks,
+    denseGrid,
+    sparseGrid,
+    visibleBlocks,
+    order,
+    yOffsets,
+  } = cache;
 
   if (denseGrid) denseGrid.fill(0);
   else sparseGrid!.clear();
   visibleBlocks.length = 0;
 
   const isSingle = filter.layerMode === 'single';
-  const targetY = filter.layerY;
+  const safeTargetY = Math.min(Math.max(0, filter.layerY), Math.max(0, height - 1));
   const hideFluids = !filter.showFluids;
   const highlightItem = filter.highlightItem;
   const filterByItem = highlightItem !== '__all__';
 
-  for (let i = 0; i < xs.length; i++) {
-    const placed = allPlacedBlocks[i];
-    if (!placed) continue;
+  // Only walk the voxels that can possibly be visible for this layer/slice: a single Y layer's
+  // bucket, or every bucket up to and including it for the cumulative view. Previously this
+  // scanned every voxel in the whole schematic on every change.
+  const rangeStart = isSingle ? yOffsets[safeTargetY] : 0;
+  const rangeEnd = yOffsets[safeTargetY + 1];
 
-    const y = ys[i];
-    if (isSingle ? y !== targetY : y > targetY) continue;
-
+  for (let k = rangeStart; k < rangeEnd; k++) {
+    const i = order[k];
     const pIdx = paletteIdx[i];
     if (hideFluids && isFluidPalette[pIdx] === 1) continue;
     if (filterByItem && palette[pIdx].itemId !== highlightItem) continue;
 
-    const flatIdx = y * yStride + zs[i] * width + xs[i];
+    const flatIdx = ys[i] * yStride + zs[i] * width + xs[i];
     if (denseGrid) denseGrid[flatIdx] = pIdx + 1;
     else sparseGrid!.set(flatIdx, pIdx + 1);
-    visibleBlocks.push(placed);
+    visibleBlocks.push(allPlacedBlocks[i]!);
   }
 
   return cache.handle;
