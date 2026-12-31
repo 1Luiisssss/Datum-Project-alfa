@@ -1,0 +1,432 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  --color-bg: #09090b;
+  --color-bg-soft: #0e0e11;
+  --color-surface: #111114;
+  --color-surface-2: #16161a;
+  --color-ink: #f2f2f0;
+  --color-ink-dim: #b2b2b8;
+  --color-ink-mute: #85858e;
+  --color-accent: #f2f2f0;
+  --color-accent-hover: #ffffff;
+  --color-ok: #52d19a;
+  --color-warn: #f5b84a;
+  --color-bad: #ff6b6b;
+}
+
+:root {
+  --bg: #09090b;
+  --bg-soft: #0e0e11;
+  --surface: #111114;
+  --surface-2: #16161a;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.15);
+  --text: #f2f2f0;
+  --text-dim: #b2b2b8;
+  --text-mute: #85858e;
+  --accent: #f2f2f0;
+  --accent-hover: #ffffff;
+  --accent-soft: rgba(242, 242, 240, 0.13);
+  --accent-line: rgba(242, 242, 240, 0.38);
+  --ok: #52d19a;
+  --warn: #f5b84a;
+  --bad: #ff6b6b;
+  --font-display: "Space Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-display);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: rgba(242, 242, 240, 0.38);
+    color: #fff;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+}
+
+/* Datum subtle ambient glow + masked 64px architectural grid */
+.datum-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.datum-backdrop-glow {
+  position: absolute;
+  top: -460px;
+  right: -240px;
+  width: 980px;
+  height: 980px;
+  background: radial-gradient(
+    circle,
+    rgba(242, 242, 240, 0.065) 0%,
+    rgba(242, 242, 240, 0.018) 42%,
+    transparent 68%
+  );
+}
+
+.datum-backdrop-glow::after {
+  content: "";
+  position: absolute;
+  left: -70vw;
+  top: 110vh;
+  width: 760px;
+  height: 760px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.03) 0%, transparent 65%);
+}
+
+.datum-backdrop-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: radial-gradient(ellipse 85% 55% at 62% 0%, #000 0%, transparent 78%);
+  mask-image: radial-gradient(ellipse 85% 55% at 62% 0%, #000 0%, transparent 78%);
+}
+
+@keyframes datum-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: datum-rise 0.3s ease both;
+}
+
+/* Monumental editorial hero stage (adapted from UNIT/0 for Datum) */
+.datum-hero-stage {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 68% 48% at 50% 16%, rgba(242, 242, 240, 0.055), transparent 72%),
+    linear-gradient(180deg, #09090b 0%, #0a0a0d 65%, #09090b 100%);
+}
+
+.datum-hero-word {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.025em;
+  font-family: "Anton", "Impact", "Arial Narrow", sans-serif;
+  font-weight: 400;
+  color: #f2f2f0;
+  line-height: 0.88;
+  text-transform: uppercase;
+  user-select: none;
+  pointer-events: none;
+  white-space: nowrap;
+  letter-spacing: 0.015em;
+}
+
+.datum-hero-word > span {
+  display: inline-block;
+  transform-origin: center top;
+  clip-path: inset(-5% 100% -5% 0);
+  opacity: 0;
+  transition:
+    clip-path 0.82s cubic-bezier(0.22, 1, 0.36, 1) var(--ld, 0ms),
+    opacity 0.2s ease var(--ld, 0ms);
+}
+
+.eye-loaded .datum-hero-word > span {
+  clip-path: inset(-5% -2% -5% 0);
+  opacity: 1;
+}
+
+.eye-static .datum-hero-word > span {
+  clip-path: inset(-5% -2% -5% 0);
+  opacity: 1;
+  transition: none;
+}
+
+.datum-hero-deck {
+  position: relative;
+  width: 100%;
+  max-width: 980px;
+  margin: -1.1rem auto 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2.2vw, 28px);
+  align-items: center;
+  justify-items: center;
+  padding: 0.5rem 0.5rem 0.75rem;
+}
+
+.datum-hero-cover {
+  position: relative;
+  width: 100%;
+  max-width: 268px;
+  aspect-ratio: 3 / 3.85;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(242, 242, 240, 0.16);
+  background: #111114;
+  box-shadow:
+    0 24px 55px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(242, 242, 240, 0.06);
+  text-align: left;
+  cursor: pointer;
+  opacity: 0;
+  transform: translate3d(0, var(--drop, 38px), 0) rotate(var(--rot, 0deg));
+  transition:
+    transform 0.58s cubic-bezier(0.22, 1, 0.36, 1) var(--cd, 0ms),
+    opacity 0.42s ease var(--cd, 0ms),
+    border-color 0.2s ease,
+    box-shadow 0.22s ease;
+  will-change: transform, opacity;
+}
+
+.datum-hero-cover:focus-visible {
+  outline: 2px solid #f2f2f0;
+  outline-offset: 4px;
+}
+
+.eye-loaded .datum-hero-cover {
+  opacity: 1;
+  transform: translate3d(0, var(--y, 0px), 0) rotate(var(--rot, 0deg));
+}
+
+.eye-static .datum-hero-cover {
+  opacity: 1;
+  transform: translate3d(0, var(--y, 0px), 0) rotate(var(--rot, 0deg));
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.eye-loaded .datum-hero-cover:hover,
+.eye-loaded .datum-hero-cover:focus-visible {
+  z-index: 30;
+  border-color: rgba(242, 242, 240, 0.55);
+  transform: translate3d(0, calc(var(--y, 0px) - 10px), 0) rotate(0deg) scale(1.025);
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.18s ease,
+    box-shadow 0.2s ease;
+  box-shadow:
+    0 32px 68px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(229, 169, 60, 0.25);
+}
+
+.eye-loaded .datum-hero-cover:active {
+  transform: translate3d(0, calc(var(--y, 0px) - 4px), 0) rotate(0deg) scale(0.97);
+  transition: transform 0.09s ease;
+}
+
+/* Exit choreography when leaving LandingView via a card */
+.datum-hero-stage.is-leaving .datum-hero-word > span {
+  opacity: 0;
+  transform: translate3d(0, -18px, 0);
+  transition:
+    opacity 0.22s ease,
+    transform 0.26s cubic-bezier(0.4, 0, 1, 1);
+}
+
+.datum-hero-stage.is-leaving .datum-hero-meta {
+  opacity: 0;
+  transform: translate3d(0, -10px, 0);
+  transition: opacity 0.18s ease, transform 0.22s ease;
+}
+
+.datum-hero-stage.is-leaving .datum-hero-cover.is-picked {
+  z-index: 40;
+  border-color: rgba(242, 242, 240, 0.9);
+  opacity: 0;
+  transform: translate3d(0, -24px, 0) rotate(0deg) scale(1.07);
+  box-shadow:
+    0 36px 80px rgba(0, 0, 0, 0.85),
+    0 0 40px rgba(242, 242, 240, 0.28);
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease 0.04s,
+    border-color 0.12s ease,
+    box-shadow 0.2s ease;
+}
+
+.datum-hero-stage.is-leaving .datum-hero-cover.is-dimmed {
+  opacity: 0;
+  transform: translate3d(0, 34px, 0) rotate(var(--rot, 0deg)) scale(0.94);
+  pointer-events: none;
+  transition:
+    transform 0.24s cubic-bezier(0.4, 0, 1, 1),
+    opacity 0.2s ease;
+}
+
+/* Smooth module enter / exit transitions */
+@keyframes datum-view-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes datum-view-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.988);
+  }
+}
+
+.animate-view-in {
+  animation: datum-view-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-view-out {
+  animation: datum-view-out 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+  pointer-events: none;
+}
+
+/* Replay entrance stagger cleanly when returning to Home */
+@keyframes datum-home-word-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes datum-home-card-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 36px, 0) rotate(var(--rot, 0deg)) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, var(--y, 0px), 0) rotate(var(--rot, 0deg)) scale(1);
+  }
+}
+
+.datum-hero-stage.is-entering .datum-hero-word {
+  animation: datum-home-word-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.datum-hero-stage.is-entering .datum-hero-cover {
+  animation: datum-home-card-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) var(--cd, 0ms) both;
+}
+
+.datum-hero-cover.c-plan {
+  --rot: -3.5deg;
+  --y: 8px;
+  --drop: 48px;
+  --cd: 80ms;
+  z-index: 2;
+}
+
+.datum-hero-cover.c-canary {
+  --rot: 0deg;
+  --y: -8px;
+  --drop: 56px;
+  --cd: 140ms;
+  z-index: 3;
+}
+
+.datum-hero-cover.c-atlas {
+  --rot: 3.5deg;
+  --y: 8px;
+  --drop: 48px;
+  --cd: 200ms;
+  z-index: 1;
+}
+
+@media (max-width: 720px) {
+  .datum-hero-deck {
+    margin-top: 0.25rem;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding-bottom: 1rem;
+  }
+
+  .datum-hero-cover {
+    max-width: min(86vw, 310px);
+    aspect-ratio: 3 / 3.4;
+  }
+
+  .datum-hero-cover.c-plan {
+    --rot: -1.5deg;
+    --y: 0px;
+  }
+
+  .datum-hero-cover.c-canary {
+    --rot: 0deg;
+    --y: 0px;
+  }
+
+  .datum-hero-cover.c-atlas {
+    --rot: 1.5deg;
+    --y: 0px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
